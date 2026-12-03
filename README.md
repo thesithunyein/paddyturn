@@ -10,6 +10,14 @@
   [![Security policy](https://img.shields.io/badge/Security-policy-527046?style=for-the-badge&logo=github&logoColor=white)](SECURITY.md)
 </div>
 
+**Telegraph Season II · Apps & Agents · Mission 06 (Resources & Agriculture)**
+
+[Watch the PaddyTurn demo on YouTube](https://youtu.be/wcqU8D_n8W8) · [Try the live workspace](https://paddyturn.vercel.app/app) · [Reproduce the workflow](#reviewer-walkthrough)
+
+In the hosted testnet walkthrough, the operator starts a rain check and PaddyTurn submits the forecast purchase through Anjoman escrow. The Pathein forecast from PREFLIGHT Infrastructure Signals reported a 0% chance of rain and cost 0.01 test USDC. PaddyTurn recommended the indoor-only batch, DEMO-02, for the dryer. The operator confirmed it, and the saved History entry includes a forecast receipt and its Telegraph record link.
+
+![PaddyTurn homepage showing the dryer queue introduction and how to get started](docs/paddyturn-homepage.png)
+
 ## Mill workspace
 
 PaddyTurn helps small rice mills and cooperative drying stations assign one mechanical dryer slot when several paddy batches arrive together.
@@ -81,7 +89,7 @@ Open [localhost:3000](http://127.0.0.1:3000/app). Run `npm run build` to verify 
 
 For provider discovery, run `npm run probe`. Run `npm run probe -- --quote` to verify the Pathein request and inspect the Sepolia quote without signing or paying. The amount is in millionths of test USDC. For a paid testnet forecast, copy [the environment template](.env.example) to `.env.local`, configure a dedicated Sepolia wallet funded with test USDC, then run `npm run probe -- --buy`. The probe reports the receipt when available. [Telegraph x402 documentation](https://anjoman.ai/docs/using/x402-inference)
 
-For the workspace forecast, configure server-side `TELEGRAPH_API_KEY`, `LOCAL_FORECAST_TOKEN`, `TELEGRAPH_MAX_SPEND_USD=0.10` and `TELEGRAPH_DAILY_BUDGET_USD=1`. Check your Anjoman account has available testnet escrow, and keep that balance small. Open **Optional forecast check** and enter the workspace access code. The server sends only the place name and window, reserves the request budget against the daily budget, and settles to the observed cost. History saves the receipts, signal hash and cost when the forecast informs an assignment. [Anjoman API setup](https://anjoman.ai/docs/using/api-keys) · [Engine reference](https://anjoman.ai/docs/using/engine-ask)
+For the workspace forecast, configure server-side `TELEGRAPH_API_KEY`, `LOCAL_FORECAST_TOKEN`, `TELEGRAPH_MAX_SPEND_USD=0.10` and `TELEGRAPH_DAILY_BUDGET_USD=1`. Check your Anjoman account has available testnet escrow, and keep that balance small. Open **Check for rain** and enter the workspace access code. The server sends only the place name and window, reserves the request budget against the daily budget, and settles to the observed cost. History saves the receipts, signal hash and cost when the forecast informs an assignment. [Anjoman API setup](https://anjoman.ai/docs/using/api-keys) · [Engine reference](https://anjoman.ai/docs/using/engine-ask)
 
 To check any recorded signal: `curl https://devnode.telegraphprotocol.com/engine/v1/signal/<signal_hash>`.
 
@@ -94,9 +102,19 @@ To check any recorded signal: `curl https://devnode.telegraphprotocol.com/engine
 
 ## Reviewer walkthrough
 
+### Manual-weather test in a fresh browser
+
+1. Open the [mill workspace](https://paddyturn.vercel.app/app) in a fresh browser profile or private window. Add **TEST-01** at 25% moisture, outdoor eligible, and **TEST-02** at 18%, indoor only.
+2. Select **Wettest first**. Choose **Rain likely** and check that TEST-01 is recommended. Switch to **Dry weather** and check that TEST-02 is recommended.
+3. Assign TEST-02 to the dryer, reload the page, and look for it in **History**. Report what you observed and any step that was unclear. This test uses manually selected weather and requires no access code or payment.
+
+### Paid testnet forecast
+
+For the hosted test, request the forecast access code from the PaddyTurn maintainer through a private review channel. The maintainer enters their contact in the hackathon submission. Enter the code directly in the workspace. The hosted server applies per-request and daily spending limits. Reviewers running their own instance can use their own Anjoman testnet escrow and configure a lower per-request cap. Keep the server API key and access code out of screenshots and public issue reports.
+
 1. Open the workspace and add two test batches. Give the first a higher moisture reading and allow it to dry outdoors. Keep the second indoors.
-2. Use **Wettest first** and **Not sure**. The workspace should ask for weather. Open **Optional forecast check**, enter the access code privately, and run a forecast for the mill location (try your own town too).
-3. Check the rain chance, limit, provider, receipt, signal hash and cost. Run it again with the limit set above and then below the returned chance to see the recommendation flip (each run is a separate paid check). Confirm the recommended batch, reload, open **History**, and expand **View evidence**.
+2. Use **Wettest first** and **Not sure**. The workspace should ask for weather. Open **Check for rain**, enter the access code privately, and run a forecast for the mill location (try your own town too).
+3. Check the rain chance, limit, provider, receipt, signal hash and cost. Run it again with the limit set above and then below the returned chance to see the recommendation flip (each run is a separate paid check). Confirm the recommended batch, reload, open **History**, and expand **View forecast** to find the receipt and Telegraph record.
 4. For a failure case, use a deliberately invalid access code on a weather-dependent queue. The app should ask for operator review and show no paid job evidence.
 5. Look up the signal hash with the `curl` command above. Label the queue as test data unless supplied by an operator. The quote alone does not prove settlement.
 
