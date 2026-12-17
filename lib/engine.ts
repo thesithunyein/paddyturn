@@ -2,8 +2,8 @@ import { classifyRainChance } from './forecast.ts'
 
 // Anjoman API (API key, paid from the account's testnet escrow). The routed
 // ask lets Telegraph pick the best-ranked miner for the intent. With an API
-// key the body is only `intent` + `params` (or `query`): Anjoman sets the
-// routed budget itself (0.26 USD) and returns the payment record in `receipt`.
+// key the body is `intent` + `params` + `maxBudgetUsd` (the most this ask may
+// spend); Anjoman returns the payment record in `receipt`.
 // Docs: https://anjoman.ai/docs/using/api-keys and /docs/using/engine-ask
 const endpoint = process.env.TELEGRAPH_API_BASE?.trim() || 'https://backend.telegraphprotocol.com'
 export const intent = process.env.TELEGRAPH_INTENT?.trim() || 'WEATHER_FORECAST_GENERAL'
@@ -106,7 +106,8 @@ export async function requestForecast(location: string, hours: number, limitPct:
   const response = await fetch(`${endpoint}/engine/ask`, {
     method: 'POST', redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(35_000),
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ intent, params: { location: location.trim(), window_hours: hours } }),
+    // Send the spending limit explicitly: without it the node holds its maximum ($5 on testnet).
+    body: JSON.stringify({ intent, params: { location: location.trim(), window_hours: hours }, maxBudgetUsd: budgetUsd }),
   })
   if (!response.ok) {
     const body = await response.json().catch(() => ({})) as Record<string, unknown>
